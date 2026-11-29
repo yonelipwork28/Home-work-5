@@ -58,11 +58,13 @@ class HeatTransferWindow(QMainWindow):
         grid.addWidget(self._make_slider("right"), 0, 4, 3, 1)
 
         self.left_slider = panel.findChild(QSlider, "leftHeatSlider")
+        self.left_slider.setValue(200)
         self.right_slider = panel.findChild(QSlider, "rightHeatSlider")
+        self.right_slider.setValue(0)
 
         tanks = panel.findChildren(QFrame, "tankGraphic")
-        self.tank1 = tanks[0]
-        self.tank2 = tanks[1]
+        self.tank1 = tanks[1]
+        self.tank2 = tanks[0]
         
         
         mass=10
@@ -74,8 +76,8 @@ class HeatTransferWindow(QMainWindow):
 
 
         
-        self.left_slider.valueChanged.connect(self.update_tank1_color)
-        self.right_slider.valueChanged.connect(self.update_tank2_color)
+        self.left_slider.valueChanged.connect(self.update_tank2_color)
+        self.right_slider.valueChanged.connect(self.update_tank1_color)
 
 
         grid.addWidget(self._make_temperature(), 1, 1)
@@ -86,8 +88,8 @@ class HeatTransferWindow(QMainWindow):
         layout.addWidget(panel, 1)
 
         temp = panel.findChildren(QLabel, "temperature")
-        self.temp1_label = temp[0]
-        self.temp2_label = temp[1]
+        self.temp1_label = temp[1]
+        self.temp2_label = temp[0]
 
 
         about_layout = QHBoxLayout()
@@ -166,16 +168,17 @@ class HeatTransferWindow(QMainWindow):
             }
             """
         )
+        self.New_Heat_Slider1=0
+        self.New_Heat_Slider2=200
 
-    def update_tank1_color(self, value: int):
-        self.tank1.setStyleSheet(f"background: rgb({value},0,0); border-radius: 8px")
-        new_temp = self.body1.add_heat(value)
-        self.temp1_label.setText(f"Temperature   {new_temp:.1f} °C")
-    def update_tank2_color(self, value: int):
-        self.tank2.setStyleSheet(f"background: rgb({value},0,0); border-radius: 8px")
-        new_temp = self.body2.add_heat(value)
-        self.temp2_label.setText(f"Temperature   {new_temp:.1f} °C")
-    
+    def update_tank1_color(self, temp: int):
+        red=int(temp*255/200)
+        self.tank1.setStyleSheet(f"background: rgb({red},0,0); border-radius: 8px")
+        self.temp1_label.setText(f"Temperature   {temp:.1f} °C")
+    def update_tank2_color(self, temp: int):
+        red=int(temp*255/200)
+        self.tank2.setStyleSheet(f"background: rgb({red},0,0); border-radius: 8px")
+        self.temp2_label.setText(f"Temperature   {temp:.1f} °C")
     
     def open_about(self):
             self.window_about= AboutWindow()
@@ -218,8 +221,8 @@ class HeatTransferWindow(QMainWindow):
 
         slider = QSlider(Qt.Orientation.Vertical)
         slider.setObjectName(f"{side}HeatSlider")
-        slider.setRange(0, 255)
-        slider.setValue(50)
+        slider.setRange(0, 200)
+        slider.setValue(0)
         slider.setMinimumHeight(190)
 
         layout.addWidget(label)
