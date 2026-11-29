@@ -56,6 +56,17 @@ class HeatTransferWindow(QMainWindow):
         grid.addWidget(self._make_tank("TANK 02", "#111111"), 0, 3)
         grid.addWidget(self._make_slider("right"), 0, 4, 3, 1)
 
+        self.left_slider = panel.findChild(QSlider, "leftHeatSlider")
+        self.right_slider = panel.findChild(QSlider, "rightHeatSlider")
+
+        tanks = panel.findChildren(QFrame, "tankGraphic")
+        self.tank1 = tanks[0]
+        self.tank2 = tanks[1]
+
+        self.left_slider.valueChanged.connect(self.update_tank1_color)
+        self.right_slider.valueChanged.connect(self.update_tank2_color)
+
+
         grid.addWidget(self._make_temperature(), 1, 1)
         grid.addWidget(self._make_temperature(), 1, 3)
         grid.addWidget(self._make_fields(), 2, 1)
@@ -140,6 +151,14 @@ class HeatTransferWindow(QMainWindow):
             }
             """
         )
+
+    def update_tank1_color(self, value: int):
+        self.tank1.setStyleSheet(f"background: rgb({value},0,0); border-radius: 8px")
+    def update_tank2_color(self, value: int):
+        self.tank2.setStyleSheet(f"background: rgb({value},0,0); border-radius: 8px")
+        
+    
+    
     def open_about(self):
             self.window_about= AboutWindow()
             self.window_about.show()
@@ -181,7 +200,7 @@ class HeatTransferWindow(QMainWindow):
 
         slider = QSlider(Qt.Orientation.Vertical)
         slider.setObjectName(f"{side}HeatSlider")
-        slider.setRange(0, 100)
+        slider.setRange(0, 255)
         slider.setValue(50)
         slider.setMinimumHeight(190)
 
