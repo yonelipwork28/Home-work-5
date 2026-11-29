@@ -1,4 +1,5 @@
 import sys
+from body import body
 from AboutWindow import AboutWindow
 from GraphWindow import GraphWindow
 from PySide6.QtCore import Qt
@@ -62,7 +63,17 @@ class HeatTransferWindow(QMainWindow):
         tanks = panel.findChildren(QFrame, "tankGraphic")
         self.tank1 = tanks[0]
         self.tank2 = tanks[1]
+        
+        
+        mass=10
+        H_cap=0.15
 
+        self.body1 = body(mass,H_cap,0)   # mass,H_cap,Temp
+        self.body2 = body(mass,H_cap,0)   # mass,H_cap,Temp
+
+
+
+        
         self.left_slider.valueChanged.connect(self.update_tank1_color)
         self.right_slider.valueChanged.connect(self.update_tank2_color)
 
@@ -73,6 +84,10 @@ class HeatTransferWindow(QMainWindow):
         grid.addWidget(self._make_buttons(), 2, 2)
         grid.addWidget(self._make_fields(), 2, 3)
         layout.addWidget(panel, 1)
+
+        temp = panel.findChildren(QLabel, "temperature")
+        self.temp1_label = temp[0]
+        self.temp2_label = temp[1]
 
 
         about_layout = QHBoxLayout()
@@ -154,9 +169,12 @@ class HeatTransferWindow(QMainWindow):
 
     def update_tank1_color(self, value: int):
         self.tank1.setStyleSheet(f"background: rgb({value},0,0); border-radius: 8px")
+        new_temp = self.body1.add_heat(value)
+        self.temp1_label.setText(f"Temperature   {new_temp:.1f} °C")
     def update_tank2_color(self, value: int):
         self.tank2.setStyleSheet(f"background: rgb({value},0,0); border-radius: 8px")
-        
+        new_temp = self.body2.add_heat(value)
+        self.temp2_label.setText(f"Temperature   {new_temp:.1f} °C")
     
     
     def open_about(self):
@@ -245,6 +263,7 @@ class HeatTransferWindow(QMainWindow):
         label.setObjectName("temperature")
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         return label
+   
 
     @staticmethod
     def _make_fields() -> QWidget:
