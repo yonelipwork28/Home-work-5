@@ -2,7 +2,7 @@ import sys
 from body import body
 from AboutWindow import AboutWindow
 from GraphWindow import GraphWindow
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt , QTimer
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
@@ -24,6 +24,12 @@ class HeatTransferWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("Heat Transfor Simulition")
         self.setMinimumSize(940, 720)
+
+        
+        self.dt = 0.1
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.timer_method)
+        
 
         page = QWidget()
         page.setObjectName("page")
@@ -87,6 +93,7 @@ class HeatTransferWindow(QMainWindow):
         grid.addWidget(self._make_fields(), 2, 3)
         layout.addWidget(panel, 1)
 
+        self.inputs = panel.findChildren(QLineEdit)
         temp = panel.findChildren(QLabel, "temperature")
         self.temp1_label = temp[1]
         self.temp2_label = temp[0]
@@ -170,7 +177,7 @@ class HeatTransferWindow(QMainWindow):
         )
         self.New_Heat_Slider1=0
         self.New_Heat_Slider2=200
-
+    
     def update_tank1_color(self, temp: int):
         red=int(temp*255/200)
         self.tank1.setStyleSheet(f"background: rgb({red},0,0); border-radius: 8px")
@@ -229,8 +236,8 @@ class HeatTransferWindow(QMainWindow):
         layout.addWidget(slider, alignment=Qt.AlignmentFlag.AlignHCenter)
         return panel
 
+    
     @staticmethod
-
     def _make_connection() -> QWidget:
         panel = QWidget()
         panel.setFixedHeight(220)
@@ -288,11 +295,40 @@ class HeatTransferWindow(QMainWindow):
         layout = QVBoxLayout(buttons)
         start = QPushButton("Start")
         start.setObjectName("startButton")
+        start.setCheckable(True)
+        start.clicked.connect(self.start_stop_button_method)
         layout.addWidget(start)
         graphs = QPushButton("Graphs")
         graphs.clicked.connect(self.open_graph_window)
         layout.addWidget(graphs)
         return buttons
+
+    def start_stop_button_method(self, checked: bool) -> None:
+        if checked:
+            self.k = float(self.inputs[0].text() or 1.0)
+            self.body1 = body(self.inputs[1].text() or 10, self.inputs[2].text() or 0.4, self.left_slider.value())
+            self.body2 = body(self.inputs[3].text() or 10, self.inputs[4].text() or 0.4, self.right_slider.value())
+            self.timer.start(int(self.dt * 1000))
+        else:
+            self.timer.stop()
+
+    def timer_method(self) -> None:
+        dq = self.k * (self.body2.Temprature_body - self.body1.Temprature_body) * self.dt
+        t1 = self.body1.add_heat(dq)
+        t2 = self.body2.add_heat(-dq)
+
+        self.left_slider.blockSignals(True)
+        self.left_slider.setValue(round(t1))
+        self.left_slider.blockSignals(False)
+        self.update_tank1_color(t1)
+
+        self.right_slider.blockSignals(True)
+        self.right_slider.setValue(round(t2))
+        self.right_slider.blockSignals(False)
+        self.update_tank2_color(t2)
+
+        
+        
 
 
 def main() -> None:
