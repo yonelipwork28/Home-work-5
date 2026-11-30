@@ -1,4 +1,5 @@
 import csv
+import os
 import math
 from collections.abc import Sequence
 
@@ -142,8 +143,9 @@ class TemperaturePlot(QWidget):
 
 
 class GraphWindow(QMainWindow):
-    def __init__(self, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
+    def __init__(self, main_window) -> None:
+        super().__init__()
+        self.main_window = main_window
         self.setWindowTitle("Graph Window")
         self.resize(620, 420)
         self._series: dict[str, list[tuple[float, float]]] = {
@@ -212,8 +214,11 @@ class GraphWindow(QMainWindow):
             self.plot.set_data(points)
 
     def draw_selected_body(self) -> None:
-        self.plot.set_data(self._series[self.body_selector.currentText()])
+        body_name = self.body_selector.currentText()
+        temps = self.main_window.body1_temp_history if body_name=="Body 1" else self.main_window.body2_temp_history
+        self.set_body_data(body_name, zip(self.main_window.time_history, temps))
 
+    
     def clear_selected_body(self) -> None:
         body_name = self.body_selector.currentText()
         self._series[body_name].clear()
@@ -222,7 +227,7 @@ class GraphWindow(QMainWindow):
     def export_selected_body(self) -> None:
         body_name = self.body_selector.currentText()
         data = self._series[body_name]
-        if not data:
+        if not self.main_window.time_history:
             QMessageBox.information(self, "No data", "There is no graph data to export.")
             return
 
@@ -236,5 +241,6 @@ class GraphWindow(QMainWindow):
             return
         with open(file_name, "w", newline="", encoding="utf-8") as csv_file:
             writer = csv.writer(csv_file)
-            writer.writerow(("Time (s)", "Temperature (°C)"))
-            writer.writerows(data)
+            writer.writerow(("Time (s)", "Temperature 1 (°C)" "Temperature (°C)"))
+            writer.writerows(zip(self.main_window.time_history ,self.main_window.body1_temp_history, self.main_window.body2_temp_history,))
+        os.startfile(file_name)

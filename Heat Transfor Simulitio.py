@@ -29,6 +29,11 @@ class HeatTransferWindow(QMainWindow):
         self.dt = 0.1
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.timer_method)
+
+        self.current_time = 0.0    #שמירת נתוני התחלה בערך הזמן וערך הטמפ' של כל גוף. 
+        self.time_history = []
+        self.body1_temp_history = []
+        self.body2_temp_history = []
         
 
         page = QWidget()
@@ -306,8 +311,18 @@ class HeatTransferWindow(QMainWindow):
     def start_stop_button_method(self, checked: bool) -> None:
         if checked:
             self.k = float(self.inputs[0].text() or 1.0)
+            t1_init = self.left_slider.value()
+            t2_init = self.right_slider.value()
+
             self.body1 = body(self.inputs[1].text() or 10, self.inputs[2].text() or 0.4, self.left_slider.value())
             self.body2 = body(self.inputs[3].text() or 10, self.inputs[4].text() or 0.4, self.right_slider.value())
+
+            self.current_time = 0.0
+            self.time_history = [0.0]
+            self.body1_temp_history = [float(self.left_slider.value())]
+            self.body2_temp_history = [float(self.right_slider.value())]
+            
+            
             self.timer.start(int(self.dt * 1000))
         else:
             self.timer.stop()
@@ -316,6 +331,11 @@ class HeatTransferWindow(QMainWindow):
         dq = self.k * (self.body2.Temprature_body - self.body1.Temprature_body) * self.dt
         t1 = self.body1.add_heat(dq)
         t2 = self.body2.add_heat(-dq)
+
+        self.current_time += self.dt
+        self.time_history.append(round(self.current_time, 2))
+        self.body1_temp_history.append(t1)
+        self.body2_temp_history.append(t2)
 
         self.left_slider.blockSignals(True)
         self.left_slider.setValue(round(t1))
