@@ -22,10 +22,13 @@ class TemperaturePlot(QWidget):
     def __init__(self) -> None:
         super().__init__()
         self.setMinimumSize(280, 240)
-        self._data: list[tuple[float, float]] = []
+        self._data: dict[str, list[tuple[float, float]]] = {}
 
-    def set_data(self, data: Sequence[tuple[float, float]]) -> None:
-        self._data = list(data)
+    def set_data(
+        self,
+        data: dict[str, Sequence[tuple[float, float]]],
+    ) -> None:
+        self._data = {name: list(points) for name, points in data.items()}
         self.update()
 
     def paintEvent(self, event) -> None:
@@ -34,8 +37,9 @@ class TemperaturePlot(QWidget):
         painter.fillRect(self.rect(), QColor("#ffffff"))
 
         plot = QRectF(52, 14, max(1, self.width() - 66), max(1, self.height() - 54))
-        x_values = [point[0] for point in self._data]
-        y_values = [point[1] for point in self._data]
+        all_points = [point for points in self._data.values() for point in points]
+        x_values = [point[0] for point in all_points]
+        y_values = [point[1] for point in all_points]
         x_min, x_max = self._axis_range(x_values)
         y_min, y_max = self._axis_range(y_values)
 
@@ -81,9 +85,16 @@ class TemperaturePlot(QWidget):
         )
         painter.restore()
 
-        if self._data:
+        series_colors = {
+            "Body 1": QColor("#2676c9"),
+            "Body 2": QColor("#e76f51"),
+        }
+        for body_name, points in self._data.items():
+            if not points:
+                continue
+
             path = QPainterPath()
-            for index, (time_value, temperature) in enumerate(self._data):
+            for index, (time_value, temperature) in enumerate(points):
                 point = self._map_point(
                     plot,
                     time_value,
@@ -97,10 +108,12 @@ class TemperaturePlot(QWidget):
                     path.moveTo(point)
                 else:
                     path.lineTo(point)
-            painter.setPen(QPen(QColor("#2676c9"), 2))
+            color = series_colors.get(body_name, QColor("#2676c9"))
+            painter.setPen(QPen(color, 2))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawPath(path)
-            painter.setBrush(QColor("#2676c9"))
-            for time_value, temperature in self._data:
+            painter.setBrush(color)
+            for time_value, temperature in points:
                 point = self._map_point(
                     plot,
                     time_value,
@@ -210,8 +223,7 @@ class GraphWindow(QMainWindow):
         if any(not math.isfinite(value) for point in points for value in point):
             raise ValueError("Graph data must contain only finite numbers.")
         self._series[body_name] = points
-        if self.body_selector.currentText() == body_name:
-            self.plot.set_data(points)
+        self.plot.set_data(self._series)
 
     def draw_selected_body(self) -> None:
         body_name = self.body_selector.currentText()
@@ -222,7 +234,7 @@ class GraphWindow(QMainWindow):
     def clear_selected_body(self) -> None:
         body_name = self.body_selector.currentText()
         self._series[body_name].clear()
-        self.plot.set_data([])
+        self.plot.set_data(self._series)
 
     def export_selected_body(self) -> None:
         body_name = self.body_selector.currentText()
