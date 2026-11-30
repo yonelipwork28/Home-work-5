@@ -33,7 +33,7 @@ class AboutWindow(QWidget):
 
         self.link_GitHub = QLabel(self)
         self.link_GitHub.setGeometry(50,230,300,30)
-        self.link_GitHub.setText('<a href="https://github.com/yonelipwork28/ice-cream-4.git">link of My GitHub</a>')
+        self.link_GitHub.setText('<a href="https://github.com/yonelipwork28/Home-work-5.git">link of My GitHub</a>')
         self.link_GitHub.setTextInteractionFlags(Qt.TextBrowserInteraction)
         self.link_GitHub.setOpenExternalLinks(True)
         self.link_GitHub.setStyleSheet("font-size: 20px ;")

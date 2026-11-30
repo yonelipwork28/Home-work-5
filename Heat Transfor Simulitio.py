@@ -26,7 +26,7 @@ class HeatTransferWindow(QMainWindow):
         self.setMinimumSize(940, 720)
 
         
-        self.dt = 0.1
+        self.dt = 0.01
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.timer_method)
 
@@ -86,6 +86,7 @@ class HeatTransferWindow(QMainWindow):
 
 
 
+        
         
         self.left_slider.valueChanged.connect(self.update_tank2_color)
         self.right_slider.valueChanged.connect(self.update_tank1_color)
@@ -180,8 +181,9 @@ class HeatTransferWindow(QMainWindow):
             }
             """
         )
-        self.New_Heat_Slider1=0
-        self.New_Heat_Slider2=200
+
+
+  
     
     def update_tank1_color(self, temp: int):
         red=int(temp*255/200)
@@ -310,6 +312,10 @@ class HeatTransferWindow(QMainWindow):
 
     def start_stop_button_method(self, checked: bool) -> None:
         if checked:
+            defaults = [1.0, 10.0, 0.4, 10.0, 0.4]
+            for inp, defaults in zip(self.inputs, defaults):
+                val = max(0.01 , min(1000.0 , float(inp.text() or defaults)))
+                inp.setText(str(val))
             self.k = float(self.inputs[0].text() or 1.0)
             t1_init = self.left_slider.value()
             t2_init = self.right_slider.value()
@@ -321,8 +327,7 @@ class HeatTransferWindow(QMainWindow):
             self.time_history = [0.0]
             self.body1_temp_history = [float(self.left_slider.value())]
             self.body2_temp_history = [float(self.right_slider.value())]
-            
-            
+               
             self.timer.start(int(self.dt * 1000))
         else:
             self.timer.stop()
@@ -337,15 +342,15 @@ class HeatTransferWindow(QMainWindow):
         self.body1_temp_history.append(t1)
         self.body2_temp_history.append(t2)
 
-        self.left_slider.blockSignals(True)
-        self.left_slider.setValue(round(t1))
-        self.left_slider.blockSignals(False)
-        self.update_tank1_color(t1)
-
         self.right_slider.blockSignals(True)
         self.right_slider.setValue(round(t2))
         self.right_slider.blockSignals(False)
-        self.update_tank2_color(t2)
+        self.update_tank2_color(t1)
+
+        self.left_slider.blockSignals(True)
+        self.left_slider.setValue(round(t1))
+        self.left_slider.blockSignals(False)
+        self.update_tank1_color(t2)
 
         
         

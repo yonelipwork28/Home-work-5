@@ -185,7 +185,7 @@ class GraphWindow(QMainWindow):
         controls.addWidget(draw_button)
 
         clear_button = QPushButton("Clear")
-        clear_button.clicked.connect(self.clear_selected_body)
+        clear_button.clicked.connect(self.clear_all_graphs)
         controls.addWidget(clear_button)
 
         export_button = QPushButton("Export to CSV")
@@ -231,9 +231,9 @@ class GraphWindow(QMainWindow):
         self.set_body_data(body_name, zip(self.main_window.time_history, temps))
 
     
-    def clear_selected_body(self) -> None:
-        body_name = self.body_selector.currentText()
-        self._series[body_name].clear()
+    def clear_all_graphs(self) -> None:
+        for points in self._series.values():
+            points.clear()
         self.plot.set_data(self._series)
 
     def export_selected_body(self) -> None:
@@ -253,6 +253,6 @@ class GraphWindow(QMainWindow):
             return
         with open(file_name, "w", newline="", encoding="utf-8") as csv_file:
             writer = csv.writer(csv_file)
-            writer.writerow(("Time (s)", "Temperature 1 (°C)" "Temperature (°C)"))
+            writer.writerow(("Time (s)", "Temperature 1 (°C)", "Temperature (°C)"))
             writer.writerows(zip(self.main_window.time_history ,self.main_window.body1_temp_history, self.main_window.body2_temp_history,))
         os.startfile(file_name)
